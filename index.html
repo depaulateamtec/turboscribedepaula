@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>Enviar Áudio para Transcrição</title>
+<style>
+body {
+    font-family: Arial;
+    background: #f5f5f5;
+    padding: 40px;
+}
+.container {
+    max-width: 500px;
+    margin: auto;
+    padding: 20px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+button {
+    background: #28a745;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+#resp {
+    margin-top: 20px;
+    background: #222;
+    color: #0f0;
+    padding: 12px;
+    border-radius: 5px;
+    min-height: 40px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Enviar Áudio para Transcrição</h2>
+
+    <input type="file" id="audioFile" accept="audio/*"><br><br>
+
+    <button onclick="enviar()">Enviar Áudio</button>
+
+    <div id="resp">Aguardando...</div>
+</div>
+
+<script>
+async function enviar() {
+    const file = document.getElementById("audioFile").files[0];
+    if (!file) return alert("Selecione um arquivo de áudio!");
+
+    const formData = new FormData();
+    formData.append("data", file); // nome que o n8n espera para arquivo
+
+    document.getElementById("resp").innerText = "Enviando áudio...";
+
+    try {
+        const r = await fetch("https://depaulateamtec.app.n8n.cloud/webhook/transcrever-audio", {
+            method: "POST",
+            body: formData
+        });
+
+        const txt = await r.text();
+        document.getElementById("resp").innerText = txt;
+
+    } catch (err) {
+        document.getElementById("resp").innerText = "Erro ao enviar: " + err;
+    }
+}
+</script>
+
+</body>
+</html>
